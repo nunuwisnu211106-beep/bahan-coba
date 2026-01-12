@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HBD Naila</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/@tsparticles/confetti@3.0.3/tsparticles.confetti.bundle.min.js"></script>
+
+<style>
+
+.bg-foto{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+}
+
+.bg-foto img{
+  position:absolute;
+  width:90px;
+  opacity:0.85;
+  animation:floatBg 8s ease-in-out infinite;
+}
+
+@keyframes floatBg{
+  0%{transform:translateY(0) rotate(var(--r));}
+  50%{transform:translateY(-25px) rotate(var(--r));}
+  100%{transform:translateY(0) rotate(var(--r));}
+}
+
+#kartu{
+  position:relative;
+  z-index:10;
+}
+
+.polaroid{
+  background:white;
+  padding:8px 8px 20px 8px;
+  box-shadow:0 10px 20px rgba(0,0,0,.25);
+}
+</style>
+</head>
+
+<body
+style="
+background-image:url(https://i.pinimg.com/736x/7a/5b/88/7a5b881f6251bff268233b525c41103b.jpg);
+background-size:cover;
+background-position:center;
+"
+class="flex justify-center items-center h-screen overflow-hidden">
+
+
+<div class="bg-foto" id="bgFoto"></div>
+
+<audio id="bgMusic" loop>
+  <source src="lagu.mp3" type="audio/mpeg">
+</audio>
+
+<button onclick="toggleMusic()"
+class="fixed top-4 right-4 bg-purple-500 text-white px-3 py-1 rounded-full shadow-lg animate__animated animate__pulse animate__infinite z-20">
+🔊
+</button>
+
+<div id="kartu"
+class="bg-white px-8 py-6 rounded-xl shadow-xl w-80 text-center animate__animated animate__fadeIn">
+
+<h1 class="text-3xl font-bold mb-3">Happy Birthday 🎉</h1>
+<h2 class="text-purple-500 font-semibold mb-4">Naila 💜</h2>
+
+<button onclick="slide1()"
+class="bg-purple-400 text-white w-full py-2 rounded animate__animated animate__tada animate__infinite">
+Klik di sini
+</button>
+
+</div>
+
+<script>
+const kartu=document.getElementById("kartu");
+const music=document.getElementById("bgMusic");
+let musicOn=false;
+let nilaiBahagia=50;
+
+function toggleMusic(){
+  musicOn?music.pause():music.play();
+  musicOn=!musicOn;
+}
+
+function confettiBoom(){
+  confetti({particleCount:120,spread:80,origin:{y:0.6}});
+}
+
+function slide1(){
+music.play(); musicOn=true; confettiBoom();
+kartu.innerHTML=`
+<img src="naila.jpg.jpeg"
+class="w-32 h-32 rounded-full mx-auto mb-4 object-cover border-4 border-purple-400 animate__animated animate__zoomIn">
+
+<h1 id="text1" class="font-semibold"></h1>
+
+<button id="btn1" class="hidden mt-4 bg-purple-400 text-white w-full py-2 rounded"
+onclick="slide2()">Klik di sini lagi</button>
+`;
+typeText(
+"Selamat ulang tahun, Naila 💜\nSemoga selalu dikelilingi hal-hal baik dan orang-orang tulus.",
+"text1",40,
+()=>document.getElementById("btn1").classList.remove("hidden")
+);
+}
+
+function slide2(){
+kartu.innerHTML=`
+<h2 class="font-semibold mb-3">Seberapa bahagia kamu hari ini?</h2>
+<div id="emoji" class="text-6xl mb-2">😐</div>
+<input type="range" min="1" max="100" value="50" class="w-full" oninput="ubahEmoji(this.value)">
+<p class="mt-2">Nilai: <span id="nilai">50</span></p>
+<button id="btn2" class="hidden mt-4 bg-purple-400 text-white w-full py-2 rounded"
+onclick="slide3()">Lanjut</button>
+`;
+}
+
+function ubahEmoji(v){
+nilaiBahagia=v;
+document.getElementById("nilai").innerText=v;
+let e="😐";
+if(v<=40) e="😢";
+else if(v>=70){e="😊"; confettiBoom();}
+document.getElementById("emoji").innerText=e;
+document.getElementById("btn2").classList.remove("hidden");
+}
+
+function slide3(){
+kartu.innerHTML=`
+<h1 id="text3" class="font-semibold"></h1>
+<button id="btn3" class="hidden mt-4 bg-purple-400 text-white w-full py-2 rounded"
+onclick="slideFoto()">Lihat Kenangan</button>
+`;
+typeText(
+"Sejujurnya…\nAku selalu berharap kamu baik-baik saja.",
+"text3",40,
+()=>document.getElementById("btn3").classList.remove("hidden")
+);
+}
+
+function slideFoto(){
+confettiBoom();
+
+kartu.innerHTML=`
+<h2 class="font-semibold mb-2">Kenangan Kita 📸</h2>
+<p class="text-sm text-gray-500 mb-3">Nikmati dulu momennya…</p>
+
+<button id="btnCloseDelay"
+class="hidden mt-4 bg-purple-500 text-white w-full py-2 rounded"
+onclick="location.reload()">Tutup</button>
+`;
+
+const bg=document.getElementById("bgFoto");
+bg.innerHTML="";
+
+const cols=5, rows=3;
+let i=1;
+
+for(let r=0;r<rows;r++){
+  for(let c=0;c<cols;c++){
+    if(i>15) break;
+    const img=document.createElement("img");
+    img.src=`foto${i}.jpg`; 
+    img.className="polaroid";
+    img.style.left=`${c*(100/cols)+4}%`;
+    img.style.top=`${r*(100/rows)+6}%`;
+    img.style.setProperty("--r",`${Math.random()*10-5}deg`);
+    img.style.animationDuration=6+Math.random()*4+"s";
+    bg.appendChild(img);
+    i++;
+  }
+}
+setTimeout(()=>{
+  document.getElementById("btnCloseDelay").classList.remove("hidden");
+},15000);
+}
+
+function typeText(text,id,speed,cb){
+let i=0,el=document.getElementById(id);
+el.innerHTML="";
+let t=setInterval(()=>{
+  if(i<text.length){
+    el.innerHTML+=text[i]=="\n"?"<br>":text[i];
+    i++;
+  }else{
+    clearInterval(t);
+    if(cb)cb();
+  }
+},speed);
+}
+</script>
+
+</body>
+</html>
